@@ -18,7 +18,7 @@ const navItems = [
   { href: "/nutrition", label: "Nutrition", icon: Salad },
   { href: "/ai-coach", label: "AI Coach", icon: Bot },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/billing", label: "Billing", icon: CreditCard },
+  { href: "/settings/billing", label: "Billing", icon: CreditCard },
 ];
 
 export default function Sidebar() {

@@ -22,6 +22,10 @@ model User {
   conversations AiConversation[]
   accounts      Account[]
   sessions      Session[]
+  calorieGoal   Int              @default(2200)
+  proteinGoal   Int              @default(160)
+  carbsGoal     Int              @default(220)
+  fatGoal       Int              @default(60)
   createdAt     DateTime         @default(now())
 }
 
@@ -64,9 +68,11 @@ model Gym {
   name      String
   subdomain String   @unique
   logo      String?
-  planTier  PlanTier @default(FREE)
-  members   User[]
-  createdAt DateTime @default(now())
+  planTier             PlanTier @default(FREE)
+  members              User[]
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  createdAt            DateTime @default(now())
 }
 
 model WorkoutPlan {

@@ -43,6 +43,7 @@ export const authOptions: NextAuthOptions = {
           email: user.email,
           name: user.name,
           role: user.role,
+          gymId: user.gymId,
         };
       },
     }),
@@ -50,8 +51,10 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.role = (user as unknown as { role: Role }).role;
+        const u = user as unknown as { role: Role; gymId?: string | null };
+        token.role = u.role;
         token.id = user.id;
+        token.gymId = u.gymId ?? null;
       }
       return token;
     },
@@ -59,6 +62,7 @@ export const authOptions: NextAuthOptions = {
       if (session.user) {
         session.user.role = token.role as Role;
         session.user.id = token.id as string;
+        session.user.gymId = token.gymId as string | null;
       }
       return session;
     },
