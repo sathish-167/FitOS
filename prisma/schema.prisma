@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String           @id @default(cuid())
+  name          String?
+  email         String           @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          Role             @default(CLIENT)
+  gymId         String?
+  gym           Gym?             @relation(fields: [gymId], references: [id])
+  workoutLogs   WorkoutLog[]
+  nutritionLogs NutritionLog[]
+  bodyMetrics   BodyMetric[]
+  conversations AiConversation[]
+  accounts      Account[]
+  sessions      Session[]
+  calorieGoal   Int              @default(2200)
+  proteinGoal   Int              @default(160)
+  carbsGoal     Int              @default(220)
+  fatGoal       Int              @default(60)
+  createdAt     DateTime         @default(now())
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Gym {
+  id        String   @id @default(cuid())
+  name      String
+  subdomain String   @unique
+  logo      String?
+  planTier             PlanTier @default(FREE)
+  members              User[]
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  createdAt            DateTime @default(now())
+}
+
+model WorkoutPlan {
+  id        String   @id @default(cuid())
+  name      String
+  userId    String
+  exercises Json
+  createdAt DateTime @default(now())
+}
+
+model WorkoutLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  date      DateTime @default(now())
+  duration  Int
+  calories  Int
+  exercises Json
+}
+
+model NutritionLog {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  date          DateTime @default(now())
+  meals         Json
+  totalCalories Int
+  protein       Float
+  carbs         Float
+  fat           Float
+}
+
+model BodyMetric {
+  id      String   @id @default(cuid())
+  userId  String
+  user    User     @relation(fields: [userId], references: [id])
+  date    DateTime @default(now())
+  weight  Float
+  bodyFat Float?
+  notes   String?
+}
+
+model AiConversation {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  messages  Json
+  createdAt DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+  TRAINER
+  CLIENT
+}
+
+enum PlanTier {
+  FREE
+  PRO
+  GYM
+}
